@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Memory Test</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<h1>Memory Test</h1>
+<p>Fill your details and answer the questions.</p>
+
+<form id="memoryForm">
+  <label>Name: <input type="text" name="name" required></label>
+  <label>Age: <input type="number" name="age" required></label>
+  <label>Section: <input type="text" name="section" required></label>
+  <label>Consent: 
+    <select name="consent" required>
+      <option value="">--Select--</option>
+      <option value="Yes">Yes</option>
+      <option value="No">No</option>
+    </select>
+  </label>
+  <label>Email: <input type="email" name="email" required></label>
+
+  <h3>MCQs</h3>
+  <div class="mcq">
+    <p>Q1: What was the main character’s favorite color?</p>
+    <button type="button" data-q="Q1" data-a="A">A. Red</button>
+    <button type="button" data-q="Q1" data-a="B">B. Blue</button>
+    <button type="button" data-q="Q1" data-a="C">C. Green</button>
+    <button type="button" data-q="Q1" data-a="D">D. Yellow</button>
+  </div>
+
+  <div class="mcq">
+    <p>Q2: Where did the story take place?</p>
+    <button type="button" data-q="Q2" data-a="A">A. Beach</button>
+    <button type="button" data-q="Q2" data-a="B">B. City</button>
+    <button type="button" data-q="Q2" data-a="C">C. Forest</button>
+    <button type="button" data-q="Q2" data-a="D">D. Mountain</button>
+  </div>
+
+  <div class="mcq">
+    <p>Q3: Who helped the main character?</p>
+    <button type="button" data-q="Q3" data-a="A">A. Friend</button>
+    <button type="button" data-q="Q3" data-a="B">B. Stranger</button>
+    <button type="button" data-q="Q3" data-a="C">C. Parent</button>
+    <button type="button" data-q="Q3" data-a="D">D. Sibling</button>
+  </div>
+
+  <div class="mcq">
+    <p>Q4: What was the conflict about?</p>
+    <button type="button" data-q="Q4" data-a="A">A. Lost item</button>
+    <button type="button" data-q="Q4" data-a="B">B. Weather</button>
+    <button type="button" data-q="Q4" data-a="C">C. School</button>
+    <button type="button" data-q="Q4" data-a="D">D. Journey</button>
+  </div>
+
+  <div class="mcq">
+    <p>Q5: How did the story end?</p>
+    <button type="button" data-q="Q5" data-a="A">A. Happy</button>
+    <button type="button" data-q="Q5" data-a="B">B. Sad</button>
+    <button type="button" data-q="Q5" data-a="C">C. Cliffhanger</button>
+    <button type="button" data-q="Q5" data-a="D">D. Open-ended</button>
+  </div>
+
+  <button type="submit">Submit</button>
+</form>
+
+<div id="result"></div>
+
+<script>
+const scriptURL = 'https://script.google.com/macros/s/AKfycbwDLT7F0PBqBmDPBEkwVDMDNEbR5O30Ztfmr6JvCVROno1F7gY8saGDcXJ1AAFS5JcY/exec'; // Replace with your Apps Script URL
+const form = document.getElementById('memoryForm');
+const resultDiv = document.getElementById('result');
+
+let answers = {};
+
+// MCQ buttons click
+document.querySelectorAll('.mcq button').forEach(btn => {
+  btn.addEventListener('click', e => {
+    const q = btn.dataset.q;
+    const a = btn.dataset.a;
+    answers[q] = a;
+
+    btn.parentNode.querySelectorAll('button').forEach(b => b.style.background = '');
+    btn.style.background = '#90ee90';
+  });
+});
+
+// Form submission
+form.addEventListener('submit', async e => {
+  e.preventDefault();
+  const formData = Object.fromEntries(new FormData(form).entries());
+  Object.assign(formData, answers);
+
+  const response = await fetch(scriptURL, {
+    method: 'POST',
+    body: JSON.stringify(formData),
+    headers: { 'Content-Type': 'application/json' }
+  });
+  const data = await response.json();
+
+  if (data.status === 'success') {
+    resultDiv.textContent = `Submitted! Your score is ${data.score}/5. Check your email for details.`;
+    form.reset();
+    answers = {};
+    document.querySelectorAll('.mcq button').forEach(b => b.style.background = '');
+  } else {
+    resultDiv.textContent = `Error: ${data.message}`;
+  }
+});
+</script>
+
+</body>
+</html>
